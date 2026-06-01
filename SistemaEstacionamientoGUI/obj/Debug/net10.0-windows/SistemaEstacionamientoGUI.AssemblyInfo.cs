@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SistemaEstacionamientoGUI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0d6ee6c2199cb0e3feb8445fb616e6f683d84a51")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3952b564ebf06c0628f8064eb08a115e53f101bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("SistemaEstacionamientoGUI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SistemaEstacionamientoGUI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

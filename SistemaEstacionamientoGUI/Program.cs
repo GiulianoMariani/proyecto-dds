@@ -36,6 +36,8 @@ namespace SistemaEstacionamientoGUI
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.StartPosition = FormStartPosition.CenterScreen;
+            //icono para el progrma
+            this.Icon = new Icon("IconoSistemaEstacionamiento.ico");
 
             // --- PANEL PrimaRIO ---
             pnlHeader = new Panel() { Dock = DockStyle.Top, Height = 60, BackColor = ColorPrimario };

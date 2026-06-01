@@ -145,7 +145,7 @@ namespace SistemaEstacionamientoGUI
             {
                 conexion.Open();
                 
-                // Truco profesional: Al día "hasta" le sumamos 1 día y le restamos 1 segundo 
+                //Al día "hasta" le sumamos 1 día y le restamos 1 segundo 
                 // para que incluya hasta las 23:59:59 de ese día y no corte al mediodía.
                 DateTime hastaFinal = hasta.Date.AddDays(1).AddTicks(-1);
 

@@ -293,3 +293,4 @@ C:\Users\giuli\Desktop\Giuliano Facultad\Desarrollo de Software\Git-repository\S
 C:\Users\giuli\Desktop\Giuliano Facultad\Desarrollo de Software\Git-repository\SistemaEstacionamientoGUI\obj\Release\net10.0-windows\win-x64\SistemaEstacionamientoGUI.pdb
 C:\Users\giuli\Desktop\Giuliano Facultad\Desarrollo de Software\Git-repository\SistemaEstacionamientoGUI\obj\Release\net10.0-windows\win-x64\SistemaEstacionamientoGUI.genruntimeconfig.cache
 C:\Users\giuli\Desktop\Giuliano Facultad\Desarrollo de Software\Git-repository\SistemaEstacionamientoGUI\obj\Release\net10.0-windows\win-x64\ref\SistemaEstacionamientoGUI.dll
+C:\Users\giuli\Desktop\Giuliano Facultad\Desarrollo de Software\Git-repository\SistemaEstacionamientoGUI\bin\Release\net10.0-windows\win-x64\IconoSistemaEstacionamiento.ico
