@@ -56,27 +56,14 @@ namespace SistemaEstacionamientoGUI
                         }
                     }
                 }
+//nuevo 12/12
+               // Obtener tarifa actual desde la base de datos
+decimal tarifaPorHora = ObtenerTarifa(tipoVehiculo);
 
-                // Asignar tarifa por hora según el tipo de vehículo
-                decimal tarifaPorHora = 500.00m; // Tarifa base (Auto)
-                switch (tipoVehiculo)
-                {
-                    case "Moto":
-                        tarifaPorHora = 200.00m;
-                        break;
-                    case "Auto":
-                        tarifaPorHora = 500.00m;
-                        break;
-                    case "Camioneta":
-                        tarifaPorHora = 800.00m;
-                        break;
-                    case "Camión":
-                        tarifaPorHora = 1200.00m;
-                        break;
-                }
+// Calcular tiempo y costo total
+DateTime horaSalida = DateTime.Now;
+                
 
-                // Calcular tiempo y costo total
-                DateTime horaSalida = DateTime.Now;
                 double horasTotales = Math.Ceiling((horaSalida - horaEntrada).TotalHours);
                 if (horasTotales == 0) horasTotales = 1;
 
@@ -164,6 +151,57 @@ namespace SistemaEstacionamientoGUI
                             cantidad = reader.GetInt32("Cantidad");
                         }
                     }
+                }
+            }
+        }
+        //nuevo 12/12
+        public decimal ObtenerTarifa(string tipoVehiculo)
+        {
+            using (MySqlConnection conexion = new MySqlConnection(cadenaConexion))
+            {
+                conexion.Open();
+                string query = "SELECT ValorHora FROM Tarifas WHERE TipoVehiculo = @tipo";
+                using (MySqlCommand cmd = new MySqlCommand(query, conexion))
+                {
+                    cmd.Parameters.AddWithValue("@tipo", tipoVehiculo);
+                    object resultado = cmd.ExecuteScalar();
+                    if (resultado != null && resultado != DBNull.Value)
+                    {
+                        return Convert.ToDecimal(resultado);
+                    }
+                    throw new Exception($"No se encontró una tarifa configurada para: {tipoVehiculo}");
+                }
+            }
+        }
+
+        public void ActualizarTarifa(string tipoVehiculo, decimal nuevoValor)
+        {
+            if (nuevoValor <= 0)
+                throw new Exception("La tarifa debe ser mayor a $0.");
+
+            using (MySqlConnection conexion = new MySqlConnection(cadenaConexion))
+            {
+                conexion.Open();
+                string query = "UPDATE Tarifas SET ValorHora = @valor WHERE TipoVehiculo = @tipo";
+                using (MySqlCommand cmd = new MySqlCommand(query, conexion))
+                {
+                    cmd.Parameters.AddWithValue("@valor", nuevoValor);
+                    cmd.Parameters.AddWithValue("@tipo", tipoVehiculo);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public bool ValidarClaveAdmin(string claveIngresada)
+        {
+            using (MySqlConnection conexion = new MySqlConnection(cadenaConexion))
+            {
+                conexion.Open();
+                string query = "SELECT Valor FROM Configuracion WHERE Clave = 'PasswordAdmin'";
+                using (MySqlCommand cmd = new MySqlCommand(query, conexion))
+                {
+                    object resultado = cmd.ExecuteScalar();
+                    return resultado != null && resultado.ToString() == claveIngresada;
                 }
             }
         }

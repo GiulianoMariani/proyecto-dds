@@ -92,9 +92,21 @@ namespace SistemaEstacionamientoGUI
             gridVehiculos.DefaultCellStyle.SelectionForeColor = Color.Black;
             gridVehiculos.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(242, 243, 244);
             gridVehiculos.CellClick += GridVehiculos_CellClick;
+//nuevo 12/12
+            lblMensaje = new Label() { Location = new Point(30, 420), Size = new Size(575, 30), Text = "Listo para operar.", TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9F, FontStyle.Italic), ForeColor = ColorPrimario };
 
-            lblMensaje = new Label() { Location = new Point(30, 420), Size = new Size(720, 30), Text = "Listo para operar.", TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9F, FontStyle.Italic), ForeColor = ColorPrimario };
-
+            Button btnTarifas = CrearBoton("⚙ TARIFAS", 615, 417, Color.FromArgb(127, 140, 141));
+            btnTarifas.Size = new Size(135, 34);
+            btnTarifas.Click += (s, e) => {
+                using (LoginAdminForm login = new LoginAdminForm(db))
+                {
+                    if (login.ShowDialog() == DialogResult.OK)
+                    {
+                        GestionTarifasForm ventanaTarifas = new GestionTarifasForm(db);
+                        ventanaTarifas.ShowDialog();
+                    }
+                }
+            };
             this.Controls.Add(pnlHeader);
             this.Controls.Add(lblPatente);
             this.Controls.Add(txtPatente);
@@ -106,6 +118,8 @@ namespace SistemaEstacionamientoGUI
             this.Controls.Add(gridVehiculos);
             this.Controls.Add(lblMensaje);
             this.Controls.Add(btnHistorial);
+            //nuevo 12/12 
+            this.Controls.Add(btnTarifas);
 
             // Carga inicial
             ActualizarTabla();
@@ -256,6 +270,7 @@ namespace SistemaEstacionamientoGUI
     }
     public class ReporteHistoricoForm : Form
     {
+
         public ReporteHistoricoForm(GestorBaseDatos db)
         {
             this.Text = "Reporte Histórico";
@@ -265,7 +280,7 @@ namespace SistemaEstacionamientoGUI
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
 
-            // Un pequeño borde superior morado para distinguirlo del reporte diario
+            // Un chico borde superior morado para distinguirlo del reporte diario
             Panel pnlBorde = new Panel() { Dock = DockStyle.Top, Height = 10, BackColor = Color.FromArgb(142, 68, 173) }; 
             Label lblTitulo = new Label() { Text = "BALANCE HISTÓRICO", Location = new Point(20, 30), AutoSize = true, Font = new Font("Segoe UI", 14F, FontStyle.Bold), ForeColor = Color.FromArgb(44, 62, 80) };
 
@@ -309,6 +324,139 @@ namespace SistemaEstacionamientoGUI
             this.Controls.Add(lblTotal);
             this.Controls.Add(lblCantidad);
         }
+    }
+        public class LoginAdminForm : Form
+    {
+        public LoginAdminForm(GestorBaseDatos db)
+        {
+            this.Text = "Acceso Administrador";
+            this.Size = new Size(340, 220);
+            this.BackColor = Color.White;
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
+
+            Panel pnlBorde = new Panel() { Dock = DockStyle.Top, Height = 10, BackColor = Color.FromArgb(44, 62, 80) };
+            Label lblTitulo = new Label() { Text = "CLAVE DE ADMINISTRADOR", Location = new Point(20, 25), AutoSize = true, Font = new Font("Segoe UI", 12F, FontStyle.Bold), ForeColor = Color.FromArgb(44, 62, 80) };
+            Label lblSub = new Label() { Text = "Ingrese la clave para modificar tarifas:", Location = new Point(20, 55), AutoSize = true, Font = new Font("Segoe UI", 9F), ForeColor = Color.Gray };
+
+            TextBox txtClave = new TextBox() { Location = new Point(20, 82), Width = 280, Font = new Font("Segoe UI", 11F), UseSystemPasswordChar = true };
+
+            Button btnIngresar = new Button() { Text = "INGRESAR", Location = new Point(20, 128), Width = 135, Height = 35, BackColor = Color.FromArgb(39, 174, 96), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+            btnIngresar.FlatAppearance.BorderSize = 0;
+
+            Button btnCancelar = new Button() { Text = "CANCELAR", Location = new Point(165, 128), Width = 135, Height = 35, BackColor = Color.FromArgb(192, 57, 43), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+            btnCancelar.FlatAppearance.BorderSize = 0;
+
+            btnIngresar.Click += (s, e) =>
+            {
+                try
+                {
+                    if (db.ValidarClaveAdmin(txtClave.Text))
+                    {
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Clave incorrecta.", "Acceso Denegado", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        txtClave.Clear();
+                        txtClave.Focus();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error al validar clave: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+
+            btnCancelar.Click += (s, e) => this.Close();
+
+            this.AcceptButton = btnIngresar; // Permite confirmar presionando Enter
+
+            this.Controls.Add(pnlBorde);
+            this.Controls.Add(lblTitulo);
+            this.Controls.Add(lblSub);
+            this.Controls.Add(txtClave);
+            this.Controls.Add(btnIngresar);
+            this.Controls.Add(btnCancelar);
+        }
+    }
+    //nuevo 12/12
+
+    public class GestionTarifasForm : Form
+    {
+        public GestionTarifasForm(GestorBaseDatos db)
+        {
+            this.Text = "Configuración de Tarifas";
+            this.Size = new Size(360, 310);
+            this.BackColor = Color.White;
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
+
+            Panel pnlBorde = new Panel() { Dock = DockStyle.Top, Height = 10, BackColor = Color.FromArgb(39, 174, 96) };
+            Label lblTitulo = new Label() { Text = "MODIFICAR TARIFAS", Location = new Point(20, 25), AutoSize = true, Font = new Font("Segoe UI", 14F, FontStyle.Bold), ForeColor = Color.FromArgb(44, 62, 80) };
+
+            Label lblTipo = new Label() { Text = "Categoría de vehículo:", Location = new Point(20, 70), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+            ComboBox cmbTipos = new ComboBox() { Location = new Point(20, 92), Width = 300, Font = new Font("Segoe UI", 10F), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbTipos.Items.AddRange(new string[] { "Moto", "Auto", "Camioneta", "Camión" });
+
+            Label lblActual = new Label() { Text = "Tarifa vigente: $ 0.00", Location = new Point(20, 132), AutoSize = true, Font = new Font("Segoe UI", 10F, FontStyle.Bold), ForeColor = Color.FromArgb(52, 152, 219) };
+
+            Label lblNuevo = new Label() { Text = "Nuevo valor por hora ($):", Location = new Point(20, 165), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+            NumericUpDown numValor = new NumericUpDown() { Location = new Point(20, 187), Width = 300, Font = new Font("Segoe UI", 11F), DecimalPlaces = 2, Maximum = 1000000, Minimum = 1, Increment = 50 };
+
+            Button btnGuardar = new Button() { Text = "GUARDAR TARIFA", Location = new Point(20, 228), Width = 300, Height = 36, BackColor = Color.FromArgb(39, 174, 96), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+            btnGuardar.FlatAppearance.BorderSize = 0;
+
+            Action cargarTarifaSeleccionada = () =>
+            {
+                try
+                {
+                    string tipo = cmbTipos.SelectedItem.ToString();
+                    decimal actual = db.ObtenerTarifa(tipo);
+                    lblActual.Text = $"Tarifa vigente: $ {actual:N2}";
+                    numValor.Value = actual;
+                }
+                catch (Exception ex)
+                {
+                    lblActual.Text = "Error al leer tarifa";
+                    MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+
+            cmbTipos.SelectedIndexChanged += (s, e) => cargarTarifaSeleccionada();
+
+            btnGuardar.Click += (s, e) =>
+            {
+                try
+                {
+                    string tipo = cmbTipos.SelectedItem.ToString();
+                    db.ActualizarTarifa(tipo, numValor.Value);
+                    MessageBox.Show($"La tarifa de {tipo} se actualizó a $ {numValor.Value:N2}.", "Tarifa Actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    cargarTarifaSeleccionada();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Error al guardar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+
+            this.Controls.Add(pnlBorde);
+            this.Controls.Add(lblTitulo);
+            this.Controls.Add(lblTipo);
+            this.Controls.Add(cmbTipos);
+            this.Controls.Add(lblActual);
+            this.Controls.Add(lblNuevo);
+            this.Controls.Add(numValor);
+            this.Controls.Add(btnGuardar);
+
+            cmbTipos.SelectedIndex = 0; // Dispara la carga inicial
+        }
+    
     }
 
     static class Program
